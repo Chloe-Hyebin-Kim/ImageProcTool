@@ -1,0 +1,99 @@
+772,714,237,807,681,161
+865.700012,409.399994,55.900002,187196142,D:/Git/DebuggingTool/ClubTest/T2/0603_20190121_144113_ver1078_shotS_clubN_posR/Bottom_00.png
+917.599976,439.500000,52.500000,187196742,D:/Git/DebuggingTool/ClubTest/T2/0603_20190121_144113_ver1078_shotS_clubN_posR/Top_00.png
+976.900024,335.700012,55.200001,187198152,D:/Git/DebuggingTool/ClubTest/T2/0603_20190121_144113_ver1078_shotS_clubN_posR/Bottom_01.png
+1022.500000,365.600006,52.500000,187198752,D:/Git/DebuggingTool/ClubTest/T2/0603_20190121_144113_ver1078_shotS_clubN_posR/Top_01.png
+1085.000000,263.399994,53.599998,187200162,D:/Git/DebuggingTool/ClubTest/T2/0603_20190121_144113_ver1078_shotS_clubN_posR/Bottom_02.png
+1126.500000,292.500000,52.700001,187200762,D:/Git/DebuggingTool/ClubTest/T2/0603_20190121_144113_ver1078_shotS_clubN_posR/Top_02.png
+1186.300049,194.899994,53.500000,187202172,D:/Git/DebuggingTool/ClubTest/T2/0603_20190121_144113_ver1078_shotS_clubN_posR/Bottom_03.png
+1228.699951,220.300003,52.299999,187202772,D:/Git/DebuggingTool/ClubTest/T2/0603_20190121_144113_ver1078_shotS_clubN_posR/Top_03.png
+
+772.000000,714.000000,D:/git/ImageProcTool2/TestImagePath/0603_20190121_144113_ver1078_shotS_clubN_posR/Bottom_Ready.png
+807.000000,681.000000,D:/git/ImageProcTool2/TestImagePath/0603_20190121_144113_ver1078_shotS_clubN_posR/Top_Ready.png
+
+Info
+BOTTOM 2D pos[0]=(865.700012,409.399994), radius=55.900002, timestamp=187196142, nNumPoints=1
+TOP 2D pos[0]=(917.599976,439.500000), radius=52.500000, timestamp=187196742, nNumPoints=1
+BOTTOM 2D pos[1]=(976.900024,335.700012), radius=55.200001, timestamp=187198152, nNumPoints=2
+TOP 2D pos[1]=(1022.500000,365.600006), radius=52.500000, timestamp=187198752, nNumPoints=2
+BOTTOM 2D pos[2]=(1085.000000,263.399994), radius=53.599998, timestamp=187200162, nNumPoints=3
+TOP 2D pos[2]=(1126.500000,292.500000), radius=52.700001, timestamp=187200762, nNumPoints=3
+BOTTOM 2D pos[3]=(1186.300049,194.899994), radius=53.500000, timestamp=187202172, nNumPoints=4
+TOP 2D pos[3]=(1228.699951,220.300003), radius=52.299999, timestamp=187202772, nNumPoints=4
+shotData2DTop[0](x,y,r) = (917.599976,600.500000,52.500000);
+shotData2DTop[1](x,y,r) = (1022.500000,526.599976,52.500000);
+shotData2DTop[2](x,y,r) = (1126.500000,453.500000,52.700001);
+shotData2DTop[3](x,y,r) = (1228.699951,381.299988,52.299999);
+shotData2DBottom[0](x,y,r) = (865.700012,646.400024,55.900002);
+shotData2DBottom[1](x,y,r) = (976.900024,572.700012,55.200001);
+shotData2DBottom[2](x,y,r) = (1085.000000,500.399994,53.599998);
+shotData2DBottom[3](x,y,r) = (1186.300049,431.899994,53.500000);
+shotData3D[0] = cvPoint3D32f(-0.327489,-4.039977,-5.631958);
+shotData3D[1] = cvPoint3D32f(-0.241293,-2.815492,-4.807188);
+shotData3D[2] = cvPoint3D32f(-0.710706,0.227623,-2.793563);
+shotData3D[3] = cvPoint3D32f(-0.921740,1.515448,-1.988773);
+shotData3D[4] = cvPoint3D32f(-1.497121,4.578096,0.117854);
+shotData3D[5] = cvPoint3D32f(-1.075465,5.752079,0.933309);
+shotData3D[6] = cvPoint3D32f(-0.648546,8.531992,2.831081);
+shotData3D[7] = cvPoint3D32f(-1.416770,9.994543,3.818994);
+3D Position[0] x = -0.362446, y = -4.024673, z = -5.658590
+3D Position[1] x = -0.455203, y = -2.810342, z = -4.839028
+3D Position[2] x = -0.687182, y = 0.226592, z = -2.789376
+3D Position[3] x = -0.783733, y = 1.490577, z = -1.936302
+3D Position[4] x = -1.020437, y = 4.589371, z = 0.155100
+3D Position[5] x = -1.108887, y = 5.747305, z = 0.936600
+3D Position[6] x = -1.319442, y = 8.503772, z = 2.796962
+3D Position[7] x = -1.433811, y = 10.001020, z = 3.807467
+
+
+
+//////////////////////////////
+
+BottomCam (x,y,r,acc) = (755,680,55,0) / Offset = 190 / PreAvr=64 / PreAvrSq=56
+D:/svn/sensorDev/3_resources/ShotData/RobotSwing/5.T2/0294_20250828_023638_ver1078_shotS_clubN_posR/Bottom_Ready.png
+D:/svn/sensorDev/3_resources/ShotData/RobotSwing/5.T2/0294_20250828_023638_ver1078_shotS_clubN_posR/Bottom_00.png
+D:/svn/sensorDev/3_resources/ShotData/RobotSwing/5.T2/0294_20250828_023638_ver1078_shotS_clubN_posR/Bottom_01.png
+D:/svn/sensorDev/3_resources/ShotData/RobotSwing/5.T2/0294_20250828_023638_ver1078_shotS_clubN_posR/Bottom_02.png
+D:/svn/sensorDev/3_resources/ShotData/RobotSwing/5.T2/0294_20250828_023638_ver1078_shotS_clubN_posR/Bottom_03.png
+D:/svn/sensorDev/3_resources/ShotData/RobotSwing/5.T2/0294_20250828_023638_ver1078_shotS_clubN_posR/Bottom_04.png
+
+TopCam (x,y,r,acc) = (764,662,51,0) / Offset = 142 / PreAvr=75 / PreAvrSq=60
+D:/svn/sensorDev/3_resources/ShotData/RobotSwing/5.T2/0294_20250828_023638_ver1078_shotS_clubN_posR/Top_Ready.png
+D:/svn/sensorDev/3_resources/ShotData/RobotSwing/5.T2/0294_20250828_023638_ver1078_shotS_clubN_posR/Top_00.png
+D:/svn/sensorDev/3_resources/ShotData/RobotSwing/5.T2/0294_20250828_023638_ver1078_shotS_clubN_posR/Top_01.png
+D:/svn/sensorDev/3_resources/ShotData/RobotSwing/5.T2/0294_20250828_023638_ver1078_shotS_clubN_posR/Top_02.png
+D:/svn/sensorDev/3_resources/ShotData/RobotSwing/5.T2/0294_20250828_023638_ver1078_shotS_clubN_posR/Top_03.png
+D:/svn/sensorDev/3_resources/ShotData/RobotSwing/5.T2/0294_20250828_023638_ver1078_shotS_clubN_posR/Top_04.png
+
+BOTTOM 2D pos[0]=(890.099976,429.399994), radius=55.599998, timestamp=1479665858, nNumPoints=1
+TOP 2D pos[0]=(957.700012,452.399994), radius=52.799999, timestamp=1479666458, nNumPoints=1
+BOTTOM 2D pos[1]=(1123.099976,349.500000), radius=55.000000, timestamp=1479667868, nNumPoints=2
+TOP 2D pos[1]=(1180.500000,373.000000), radius=53.400002, timestamp=1479668468, nNumPoints=2
+BOTTOM 2D pos[2]=(1341.699951,272.100006), radius=52.799999, timestamp=1479669878, nNumPoints=3
+TOP 2D pos[2]=(1394.199951,297.200012), radius=51.700001, timestamp=1479670478, nNumPoints=3
+BOTTOM 2D pos[3]=(1534.000000,203.000000), radius=48.900002, timestamp=1479671888, nNumPoints=4
+
+m_TopCamList.nNumPoints=3, m_BottomCamList.nNumPoints=4
+shotData2DTop[0](x,y,r) = (957.700012,594.400024,52.799999);
+shotData2DTop[1](x,y,r) = (1180.500000,515.000000,53.400002);
+shotData2DBottom[0](x,y,r) = (890.099976,619.400024,55.599998);
+shotData2DBottom[1](x,y,r) = (1123.099976,539.500000,55.000000);
+shotData3D[0] = cvPoint3D32f(0.495676,-3.484514,-6.458211);
+shotData3D[1] = cvPoint3D32f(0.446298,-0.737334,-5.612365);
+shotData3D[2] = cvPoint3D32f(0.759585,5.483230,-3.398580);
+shotData3D[3] = cvPoint3D32f(1.077493,8.067961,-2.346896);
+BottomNum = 2, TopNum = 2
+Velocity = 47.034626m/s, Incidence = 19.566801degrees, Direction = 2.883150degrees
+[Processing Time]Get 3D Position = 0.000526
+ApplySPData: Velocity = 47.034622m/s, Incidence = 19.566801degrees, Direction = 2.883150degrees
+ProcessCommand: cmd=8, param1=1, param2=0, param3=0, param4=0
+ProcessCommand: undefined command:8
+3D Position[0] x = 0.310456, y = -3.434594, z = -6.572271
+3D Position[1] x = 0.446298, y = -0.737334, z = -5.612365
+3D Position[2] x = 0.759585, y = 5.483230, z = -3.398580
+3D Position[3] x = 0.892273, y = 8.117880, z = -2.460956
+3D Position[4] x = 0.000000, y = 0.000000, z = 0.000000
+3D Position[5] x = 0.000000, y = 0.000000, z = 0.000000
+3D Position[6] x = 0.000000, y = 0.000000, z = 0.000000
+3D Position[7] x = 0.000000, y = 0.000000, z = 0.000000
+

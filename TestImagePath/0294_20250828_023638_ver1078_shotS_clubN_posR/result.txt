@@ -1,0 +1,2 @@
+ball: speed=47.03 m/s, incedence=19.57 deg, direction=2.88 deg
+spin: Back=6663.27 rpm, Side=1234.96 rpm

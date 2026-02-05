@@ -1,0 +1,1 @@
+TopCam (x,y,r,acc) = (807,681,51,0) / Offset = 161 / PreAvr=92 / PreAvrSq=74, BottomCam (x,y,r,acc) = (772,714,56,0) / Offset = 237 / PreAvr=88 / PreAvrSq=73

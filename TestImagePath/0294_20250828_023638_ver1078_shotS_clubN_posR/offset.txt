@@ -1,0 +1,1 @@
+top_offset=142, bottom_offset=190
