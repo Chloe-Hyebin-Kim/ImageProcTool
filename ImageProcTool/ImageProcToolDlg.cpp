@@ -168,7 +168,6 @@ BOOL CImageProcToolDlg::OnInitDialog()
 	m_sliderSize.SetLineSize(1);	// 키보드 방향키로 움직였을 때의 간격 설정
 	m_i32Size = 0;
 	m_strSize = _T("원본");
-	//CEdit* pEditTxt = (CEdit*)GetDlgItem(IDC_STATIC_SIZE);
 	GetDlgItem(IDC_STATIC_SIZE)->SetWindowText(m_strSize);
 
 
@@ -468,8 +467,8 @@ void CImageProcToolDlg::OnBnClickedButton2()
 			//int nOutSideAvr_top = AdjustBallBrightnessByBackground(arrImgTOP[i].m_Image, cv::Point(arrImgTOP[i].center_x, arrImgTOP[i].center_y), arrImgTOP[i].radius);
 			cv::circle(arrImgBOT[i].m_Image, cv::Point((int)arrImgBOT[i].center_x, (int)arrImgBOT[i].center_y), arrImgBOT[i].radius + 5, 0, -1);
 			cv::circle(arrImgTOP[i].m_Image, cv::Point((int)arrImgTOP[i].center_x, (int)arrImgTOP[i].center_y), arrImgTOP[i].radius + 5, 0, -1);
-			cv::Mat tmpSrc;
-			UtilsShowImg_Trackbar("HistogramStretch",10,50, arrImgBOT[i].m_Image, tmpSrc);
+			//cv::Mat tmpSrc;
+			//UtilsShowImg_Trackbar("HistogramStretch",10,50, arrImgBOT[i].m_Image, tmpSrc);
 			
 			//UtilsShowImg("HistogramStretch", arrImgBOT[i].m_Image);
 			//HistogramStretch(arrImgBOT[i].m_Image, arrImgBOT[i].m_Image,10);
@@ -553,11 +552,14 @@ void CImageProcToolDlg::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBa
 	
 		const int value = m_i32SliderPos;
 
-		cv::Mat tmp = m_MatImage.clone();
-		if (GETCORE()->GetFuncPtr())
-			GETCORE()->RunFuncPtr(m_MatImage, tmp, value);
-		tmp.copyTo(m_MatImage);
-		
+		CGzImage* arrImgTOP = GETCORE()->GetTopImgSet();
+		cv::Mat tmpSrc;
+		UtilsShowImg_Trackbar(m_strMode, 10, 50, arrImgTOP[0].m_Image, tmpSrc);
+
+		//cv::Mat tmp = m_MatImage.clone();
+		//cv::Mat tmpSrc;
+		//if (GETCORE()->GetFuncPtr())
+		//	GETCORE()->RunFuncPtr(m_MatImage, tmp, value);
 	}
 	
 	// 슬라이더 컨트롤의 위치가 변경될 때마다 에디트 컨트롤의 텍스트를 수정한다.
@@ -583,6 +585,7 @@ void CImageProcToolDlg::OnButtonMenuArithmetic()
 		strItem = _T("Add");
 		eCurFunc = ARITH_ADD;
 		m_i32Mode = 1;
+		m_strMode = _T("HistogramStretch");
 		GETCORE()->SetFunc(&HistogramStretch);
 	}	break;
 

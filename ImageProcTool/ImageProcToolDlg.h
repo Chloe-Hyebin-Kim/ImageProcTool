@@ -38,6 +38,7 @@ private:
 	InvokerFp m_InvokerFp = nullptr;
 	void* m_pUserData = nullptr;
 	int m_i32Mode = -1;
+	CString m_strMode = _T("");
 
 private:
 	vector<ImageData> m_vecImageData; // 열린 팝업 데이터

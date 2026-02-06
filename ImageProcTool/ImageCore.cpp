@@ -62,8 +62,11 @@ bool CImageCore::RunFuncPtr(const cv::Mat& src, cv::Mat& dst, int value)
 		return FALSE;
 
 	bool rst = m_pFunc(src, dst, value);
+
+	//cv::imshow("RunFuncPtr", dst);
+	//cv::waitKey(0);
+	//cv::destroyWindow("RunFuncPtr");
 	
-	imshow("RunFuncPtr", dst);
 	return rst;
 
 	//»ç¿ë

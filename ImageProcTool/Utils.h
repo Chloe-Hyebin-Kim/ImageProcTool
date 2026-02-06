@@ -33,7 +33,7 @@ void Bubble_Sort(float arrDirection[], float arrIncidence[], float arrLength[], 
 void Quick_Sort(float numbers[], int left, int right);
 
 void UtilsSaveImg(const char* folderPath, const char* imgName, cv::Mat& img);
-void UtilsShowImg_Trackbar(const char* trackbarName, int value, int count, cv::Mat& srcImg, cv::Mat& outImg, bool bStop = true);
+void UtilsShowImg_Trackbar(const CString& trackbarName, int value, int count, cv::Mat& srcImg, cv::Mat& outImg, bool bStop = true);
 void UtilsShowImg(const char* name, cv::Mat& img, bool bStop = true);
 void UtilsPosText(cv::Mat& img, const char* pPosText, int x, int y);
 void UtilsDrawRect(cv::Mat& img, cv::Rect rectROI);

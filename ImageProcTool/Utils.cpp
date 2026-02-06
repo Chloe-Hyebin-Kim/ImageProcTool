@@ -3,6 +3,7 @@
 #include "MMSystem.h" //timeGetTime
 #include "Utils.h"
 #include "ChloeDefine.h"
+#include "ImageCore.h"
 
 bool EndsWithNoCase(const CString& s, const CString& suffix)
 {
@@ -351,13 +352,13 @@ void UtilsSaveImg(const char* folderPath, const char* imgName, cv::Mat& img)
 }
 
 
-void UtilsShowImg_Trackbar(const char* trackbarName, int value, int count, cv::Mat& srcImg, cv::Mat& outImg, bool bStop/* = true*/)
+void UtilsShowImg_Trackbar(const CString& trackbarName, int value, int count, cv::Mat& srcImg, cv::Mat& outImg, bool bStop/* = true*/)
 {
 	cv::namedWindow("TrackBar");
-	cv::createTrackbar(trackbarName, "TrackBar", &value, count, OnTrackbarCallback,(void*)&srcImg);
-	cv::setTrackbarPos(trackbarName, "TrackBar", value);//초기 위치설정
+	cv::createTrackbar(GetCStringToCvStr(trackbarName), "TrackBar", &value, count, OnTrackbarCallback,(void*)&srcImg);
+	cv::setTrackbarPos(GetCStringToCvStr(trackbarName), "TrackBar", value);//초기 위치설정
 	outImg = srcImg.clone();
-
+	//cv::imshow("TrackBar", outImg);
 	if (bStop)
 	{
 		cv::waitKey(0);
@@ -949,7 +950,7 @@ bool HistogramStretch(const cv::Mat& imgSrc, cv::Mat& imgDst,int dBottomR)
 	double dMin = (double)nBoAccum / (double)nNumBo;
 
 	// 4단계: 상한값(dMax) = dMin + 20 (임의 고정값)
-	double dMax = dMin + 20.0;
+	double dMax = dMin + (dMin* dMin);
 	double dSub = dMax - dMin;
 
 	// 5단계: 영상 전체 픽셀을 선형 변환 (명암 대비 확장)
@@ -1305,7 +1306,8 @@ void OnTrackbarCallback(int pos, void* userData)
 	}
 	cv::Mat outImg = src.clone();
 
-	HistogramStretch(outImg, outImg, pos);
+	//HistogramStretch(outImg, outImg, pos);
+	GETCORE()->RunFuncPtr(outImg, outImg, pos);
 	cv::imshow("TrackBar", outImg);
 
 	
