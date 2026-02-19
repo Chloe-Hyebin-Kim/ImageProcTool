@@ -512,6 +512,29 @@ void MatToCImage(const cv::Mat& mat, CImage& img)
 }
 
 /// <summary>
+/// OpenCV cv::Mat은 내부적으로 2D 구조 (row, col)를 가지므로 접근할 때 ptr() 등의 간접 참조가 필요함.
+/// SSE 또는 단순 반복 접근 성능을 위해, 1차원 평탄화된 BYTE 배열로 변환해서 직접 인덱싱 방식으로 빠르게 픽셀읽기 
+/// 또한 cv::Mat은 레퍼런스 카운팅 구조이므로, 안전한 접근을 위해 복사본으로 가공
+/// </summary>
+/// <param name="imgSrc"></param>
+/// <param name="vecDst">  1차원 평탄화된 BYTE 배열 </param>
+void Mat2BYTE(const cv::Mat& imgSrc, std::vector<BYTE>& vecDst)
+{
+	if (imgSrc.isContinuous())
+	{
+		std::copy(imgSrc.datastart, imgSrc.dataend, vecDst.begin());
+	}
+	else
+	{
+		BYTE* p = vecDst.data();
+		for (int i = 0; i < imgSrc.rows; ++i)
+		{
+			memcpy(p, imgSrc.ptr<BYTE>(i), imgSrc.cols * imgSrc.elemSize());
+			p += imgSrc.cols * imgSrc.elemSize();
+		}
+	}
+}
+/// <summary>
 /// 3D 회전 변환을 이용해 2D 이미지를 회전
 /// </summary>
 /// <param name="src_image"> 회전할 원본 이미지 (그레이스케일) </param>
@@ -820,8 +843,13 @@ bool FindThresholdLowerRatio(const cv::Mat& imgSrc, double ratio, BYTE* Thres)
 
 }
 
-
-
+/// <summary>
+/// 
+/// </summary>
+/// <param name="imgSrc"></param>
+/// <param name="ratio">0~100 퍼센트!!! (예) 10 == 10퍼센트</param>
+/// <param name="Thres"></param>
+/// <returns></returns>
 bool FindThresholdUpperRatio(const cv::Mat& imgSrc, double ratio, BYTE* Thres)
 {
 
@@ -842,21 +870,22 @@ bool FindThresholdUpperRatio(const cv::Mat& imgSrc, double ratio, BYTE* Thres)
 	memset(nHist, 0, sizeof(int) * 256);
 
 	BYTE* pPos;// 픽셀 접근용 포인터
-	// 1단계: 입력 영상의 픽셀 값을 이용해 히스토그램 계산
+	// 1단계: 영상의 모든 픽셀을 순회하며 히스토그램 누적
 	for (int i = 0; i < nHeight; ++i)
 	{
 		pPos = (BYTE*)(imgSrc.row(i).data); // i번째 행 데이터 시작 주소
 		for (int j = 0; j < nWidth; ++j)
 		{
 			//해당 영상 픽셀이 가진 밝기값( pPos[j] == 밝기단계값 )을 전수조사하여, 해당 밝기단계값을 가진 픽셀개수가 몇개인지알아냄.  
-			nHist[pPos[j]] += 1; // 해당 픽셀 밝기값 빈도 증가
+			nHist[pPos[j]] += 1; //각 밝기값(0~255)에 해당하는 카운트 증가
 		}
 	}
 
-	int nRatioArea = (int)((double)(nHeight * nWidth) * (ratio / 100.0)); // 전체 픽셀 중 상위 ratio% 개수 (ratio%비율의 픽셀개수)
+	// 전체 픽셀 중 상위 ratio% 개수 (ratio%비율의 픽셀개수)
+	int nRatioArea = (int)((double)(nHeight * nWidth) * (ratio / 100.0));
 	int nAccum = 0;// 누적 픽셀 수
 	int nIdx = 0;// 상위 ratio% 밝기단계값 중 가장 밝은 값 (최저 인덱스)
-	for (int i = 255; i >= 0; --i)//i== 밝기값
+	for (int i = 255; i >= 0; --i)//i== 밝기값 (밝기 255부터 역순으로 누적 합산)
 	{
 		//가장 밝은 단계부터 시작하여 전체의 ratio%넘지 않도록 누적합산...
 		if (nAccum < nRatioArea)
@@ -885,6 +914,51 @@ bool FindThresholdUpperRatio(const cv::Mat& imgSrc, double ratio, BYTE* Thres)
 	double dAvg= (double)nAccum / (double)nCnt;
 
 	return true;
+}
+
+/// <summary>
+/// 
+/// </summary>
+/// <param name="src"></param>
+/// <param name="ratio"> 0~1 실수!!! (예) 0.1 == 상위 10퍼센트</param>
+/// <param name="Thres"></param>
+/// <returns></returns>
+bool FindThresholdTopRatio(cv::Mat& src, double ratio, BYTE* Thres)
+{
+	if (src.empty())
+	{
+		return FALSE;
+	}
+
+	int dHist[256];
+	int nSize = src.rows * src.cols;
+	int Accum = 0;
+	int nMax_Num = (int)((double)nSize * ratio);//
+
+	memset(dHist, 0x0, sizeof(int) * 256);
+
+	BYTE* pPos;// 픽셀 접근용 포인터
+	// 영상의 모든 픽셀을 순회하며 히스토그램 누적
+	for (int i = 0; i < src.rows; ++i)
+	{
+		pPos = (BYTE*)(src.row(i).data); // i번째 행 데이터 시작 주소
+		//pPos = (BYTE*)(src.data + (i * src.cols));
+		for (int j = 0; j < src.cols; ++j)
+		{
+			dHist[pPos[j]] += 1; //각 밝기값(0~255)에 해당하는 카운트 증가
+		}
+	}
+
+	for (int i = 255; i > 0; --i)
+	{
+		Accum += dHist[i]; //밝기 255부터 역순으로 누적 합산
+		if (Accum > nMax_Num) //누적 픽셀 수 Accum이 목표 수 nMax_Num을 넘는 순간의 밝기값 i를 임계값으로 설정하여 상위 ratio 비율에 해당하는 밝기값이 임계점이 됨
+		{
+			*Thres = i;
+			break;//임계 도달 즉시 종료.
+		}
+	}
+	return TRUE;
 }
 
 bool HistogramStretch(const cv::Mat& imgSrc, cv::Mat& imgDst,int dBottomR)
@@ -974,6 +1048,120 @@ bool HistogramStretch(const cv::Mat& imgSrc, cv::Mat& imgDst,int dBottomR)
 	return TRUE;
 }
 
+bool Normalization(const cv::Mat& src, cv::Mat& dst, int value /*= 0*/)
+{
+	if (src.empty())
+	{
+		TRACE(_T("Normalization()  src == NULL"));
+		return FALSE;
+	}
+
+	int nHeight = src.rows;
+	int nWidth = src.cols;
+	int nHeightH = nHeight / 2;
+	int nHeightHSq = nHeightH * nHeightH;
+	int nWidthH = nWidth / 2;
+	int nRadius = 0;
+	int nAccum = 0;
+	int nCnt = 0;
+	int hist[256];
+	int nNorHist[256];
+	int nMaxIdx = 0;
+	int nMaxVal = 0;
+
+	memset(hist, 0, sizeof(int) * 256);
+	memset(nNorHist, 0, sizeof(int) * 256);
+
+	double dSub, dMin, dMax;
+	const BYTE* pData1;
+	BYTE* pData2;
+	int nTmpHeight = 0;
+	int nTmpWidth = 0;
+
+
+	for (int j = 0; j < nHeight; ++j)
+	{
+		pData1 = src.ptr<BYTE>(j);
+		for (int i = 0; i < nWidth; ++i)
+		{
+			nTmpHeight = nHeightH - j;
+			nTmpWidth = nWidthH - i;
+
+			nRadius = nTmpHeight * nTmpHeight + nTmpWidth * nTmpWidth;
+
+			if (pData1[i] > 250)
+				continue;
+
+			if (nRadius > nHeightHSq)
+			{
+				nAccum += pData1[i];
+				nCnt++;
+				continue;
+			}
+			hist[pData1[i]]++;
+		}
+	}
+
+	if (nCnt == 0)
+	{
+		return FALSE;
+	}
+
+	dMin = (double)nAccum / (double)nCnt;
+
+
+	for (int i = 4; i < 251; ++i)
+	{
+		for (int j = i - 4; j < i + 5; ++j)
+		{
+			nNorHist[i] += hist[j];
+		}
+		if (nNorHist[i] > nMaxVal)
+		{
+			nMaxVal = nNorHist[i];
+			nMaxIdx = i;
+		}
+	}
+
+
+	for (int i = nMaxIdx; i < 256; ++i)
+	{
+		if (nNorHist[i] < 100)
+		{
+			dMax = (double)i;
+			break;
+		}
+	}
+
+	dSub = dMax - dMin;
+
+	if (dSub < 0.1)
+	{
+		return FALSE;
+	}
+
+	int nVal;
+	for (int i = 0; i < nHeight; ++i)
+	{
+		pData1 = src.ptr<BYTE>(i);
+		pData2 = dst.ptr<BYTE>(i);
+		for (int j = 0; j < nWidth; ++j)
+		{
+			nVal = (int)pData1[j];
+			nVal = (int)((((double)nVal - (double)dMin) / (double)dSub) * 255);
+
+			if (nVal > 255) nVal = 255;
+			else if (nVal < 0) nVal = 0;
+
+			pData2[j] = (BYTE)nVal;
+		}
+	}
+
+	return TRUE;
+
+}
+
+
 bool AdjustBrightnessByLUT(const cv::Mat& srcImage, cv::Mat& outImage,int bright, int contrast)
 {
 	unsigned char LUT_BRIGHTNESS[256];
@@ -1034,6 +1222,309 @@ bool AdjustBrightnessByLUT(const cv::Mat& srcImage, cv::Mat& outImage,int bright
 	return true;
 }
 
+/// <summary>
+/// 히스토그램 기반 상위 밝기 픽셀을 밝기 우선순위 기반으로 선택하고 이를 구면 3D 방향 벡터로 변환하는 구면 기반 특징점 추출기
+/// 영상 중심 원 영역만 사용 후 2D -> 구면 3D 좌표 변환
+/// </summary>
+/// <param name="src"></param>
+/// <param name="EdgeInfo"></param>
+/// <param name="comp_3x3"></param>
+/// <param name="Size"></param>
+/// <param name="DebugImage"></param>
+/// <returns></returns>
+bool ExtractHighRankEdge(const cv::Mat& src, std::vector<cv::Point3f>& SphereVec, std::vector<int>& GrayLev, float* comp_3x3, int Size, cv::Mat& DebugImage)
+{
+
+	const int EDGE_THRESHOLD =17;
+	const int IMAGE_WIDTH = src.cols;
+	const int IMAGE_HEIGHT = src.rows;
+	const int OFFSET = 5;
+
+	const BYTE* pPos;
+	BYTE* pEdge;
+	int Thres = EDGE_THRESHOLD;
+	int nEdgeCnt = 0;
+	int nThreshold = 0;
+	int nEdgeThres1 = 0;
+	int Hist[256];
+	memset(Hist, 0, sizeof(int) * 256);
+
+	int nYPosTmp = 0;
+	int nXPosTmp = 0;
+	int nCPosTmp = 0;
+	int nnLength = IMAGE_WIDTH / 2;
+	int nnLengthSq = (nnLength - OFFSET) * (nnLength - OFFSET);
+	//(1) 원 내부 픽셀 히스토그램 생성
+	//광학계가 원형 이미지라는 가정 하에 원형 FOV 내부만 분석
+	//외부는 왜곡 및 노이즈 많기 때문에 제외
+	int nTotalPix = 0;
+	for (int y = 0; y < IMAGE_HEIGHT; ++y)
+	{
+		pPos = src.ptr<BYTE>(y);
+		for (int x = 0; x < IMAGE_WIDTH; ++x)
+		{
+			nXPosTmp = x - nnLength;
+			nYPosTmp = y - nnLength;
+			nCPosTmp =  nXPosTmp * nXPosTmp + nYPosTmp * nYPosTmp;//원의 방정식 X^2 + Y^2
+
+			if (nCPosTmp < nnLengthSq)//원 내부 픽셀 히스토그램 생성
+			{
+				++nTotalPix;
+				Hist[pPos[x]] += 1;
+			}
+		}
+	}
+
+	//(2) 상위 밝기 임계값 결정
+	//가장 밝은 픽셀부터 Size개 확보 가능한 밝기 경계 찾기
+	//히스토그램 누적 -> 상위 K-percentile 추출
+	for (int i = 255; i >= 0; --i)
+	{
+		nEdgeCnt += Hist[i];
+		if (nEdgeCnt > Size)// 누적합(nEdgeCnt) > Size 이면 threshold 결정
+		{
+			nEdgeThres1 = nEdgeCnt - Hist[i];
+			nThreshold = i;
+			break;
+		}
+	}
+
+	//(3) High threshold 설정
+	//에지 강도 2단계 분리 (매우 강한 에지/중간 강도 에지)
+	//히스테리시스 개념 (Canny와 유사) 강한 에지 우선 선택하여 안정성 높임
+	int nThresholdH = (nThreshold + 255) / 2;
+	float fTmpPos[3] = { 0 };
+	float fnLength = ((float)IMAGE_WIDTH / 2.f);
+	float fnLengthSq = fnLength * fnLength;
+	int nnLengthH = nnLength / 2;
+	int nnLengthHSq = nnLengthH * nnLengthH;
+
+	int nIdx = 0;
+
+
+	//(4) 2D (x,y) -> 3D(x,y,z) 구 표면좌표 복원
+	//에지 품질 기반 정렬을 히스토그램 + 5단계 스캔을 통해 정렬 없이 구현 (실시간 처리 최적화 설계)
+	//++++++++++++++++++++ 1차: 중심 + 강한 밝기 (가장 신뢰도 높은 에지) ++++++++++++++++++++ 
+	for (int y = 0; y < IMAGE_HEIGHT; ++y)
+	{
+		pPos = src.ptr<BYTE>(y);
+
+#ifdef _SAVE_DEBUG_IMAGE
+		pEdge = DebugImage.ptr<BYTE>(y);
+#endif
+
+		for (int x = 0; x < IMAGE_WIDTH; ++x)
+		{
+			nXPosTmp = x - nnLength;
+			nYPosTmp = y - nnLength;
+			nCPosTmp = nXPosTmp * nXPosTmp + nYPosTmp * nYPosTmp;//원의 방정식 X^2 + Y^2
+
+			if (nCPosTmp < nnLengthHSq)
+			{
+				if (pPos[x] > nThresholdH)
+				{
+					// 좌표를 구면좌표계로 투영 (z축 양의 방향 기준)
+					fTmpPos[1] = ((float)x - fnLength);
+					fTmpPos[2] = (fnLength - (float)y);
+					fTmpPos[0] = sqrt(fnLengthSq-  fTmpPos[1] * fTmpPos[1] - fTmpPos[2] * fTmpPos[2]);//z좌표 sqrt(R^2 - x^2 - y^2)
+
+					//길이를 보존하는 정규 직교 회전 변환 (카메라 좌표 -> 월드/정규 좌표계 변환)/ 회전 행렬 이용
+					SphereVec[nIdx].x = comp_3x3[0] * fTmpPos[0] + comp_3x3[1] * fTmpPos[1] + comp_3x3[2] * fTmpPos[2];
+					SphereVec[nIdx].y = comp_3x3[3] * fTmpPos[0] + comp_3x3[4] * fTmpPos[1] + comp_3x3[5] * fTmpPos[2];
+					SphereVec[nIdx].z = comp_3x3[6] * fTmpPos[0] + comp_3x3[7] * fTmpPos[1] + comp_3x3[8] * fTmpPos[2];
+					GrayLev[nIdx] =  pPos[x];
+
+#ifdef _SAVE_DEBUG_IMAGE
+
+					pEdge[(x * 3)] = 0;
+					pEdge[(x * 3 + 1)] = 0;
+					pEdge[(x * 3 + 2)] = 255;
+#endif
+
+
+					++nIdx;
+				}
+			}
+		}
+	}
+
+	//++++++++++++++++++++ 2차: 외곽 + 강한 밝기 (두번째 신뢰도 높은 에지) ++++++++++++++++++++ 
+	for (int y = 0; y < IMAGE_HEIGHT; ++y)
+	{
+		pPos = src.ptr<BYTE>(y);
+#ifdef _SAVE_DEBUG_IMAGE
+		pEdge = DebugImage.ptr<BYTE>(y);
+#endif
+
+		for (int x = 0; x < IMAGE_WIDTH; ++x)
+		{
+
+			nYPosTmp = y - nnLength;
+			nXPosTmp = x - nnLength;
+			nCPosTmp = nYPosTmp * nYPosTmp + nXPosTmp * nXPosTmp;
+			if (nCPosTmp >= nnLengthHSq && nCPosTmp < nnLengthSq)
+			{
+
+				if (pPos[x] > nThresholdH)
+				{
+					fTmpPos[1] = ((float)x - fnLength);
+					fTmpPos[2] = (fnLength - (float)y);
+					fTmpPos[0] = sqrt(fnLengthSq - fTmpPos[1] * fTmpPos[1] - fTmpPos[2] * fTmpPos[2]);
+
+					SphereVec[nIdx].x = comp_3x3[0] * fTmpPos[0] + comp_3x3[1] * fTmpPos[1] + comp_3x3[2] * fTmpPos[2];
+					SphereVec[nIdx].y = comp_3x3[3] * fTmpPos[0] + comp_3x3[4] * fTmpPos[1] + comp_3x3[5] * fTmpPos[2];
+					SphereVec[nIdx].z = comp_3x3[6] * fTmpPos[0] + comp_3x3[7] * fTmpPos[1] + comp_3x3[8] * fTmpPos[2];
+					GrayLev[nIdx] = pPos[x];
+
+#ifdef _SAVE_DEBUG_IMAGE
+
+					pEdge[(x * 3)] = 0;
+					pEdge[(x * 3 + 1)] = 0;
+					pEdge[(x * 3 + 2)] = 255;
+#endif
+
+
+					++nIdx;
+				}
+			}
+		}
+	}
+
+	//++++++++++++++++++++ 3차: 중심 + 중간 밝기 (보조 에지) ++++++++++++++++++++ 
+	for (int y = 0; y < IMAGE_HEIGHT; ++y)
+	{
+		pPos = src.ptr<BYTE>(y);
+#ifdef _SAVE_DEBUG_IMAGE
+		pEdge = DebugImage.ptr<BYTE>(y);
+#endif
+
+		for (int x = 0; x < IMAGE_WIDTH; ++x)
+		{
+
+			nYPosTmp = y - nnLength;
+			nXPosTmp = x - nnLength;
+			nCPosTmp = nYPosTmp * nYPosTmp + nXPosTmp * nXPosTmp;
+			if (nCPosTmp < nnLengthHSq)
+			{
+
+				if (pPos[x] <= nThresholdH && pPos[x] > nThreshold)
+				{
+					fTmpPos[1] = ((float)x - fnLength);
+					fTmpPos[2] = (fnLength - (float)y);
+					fTmpPos[0] = sqrt(fnLengthSq - fTmpPos[1] * fTmpPos[1] - fTmpPos[2] * fTmpPos[2]);
+
+					SphereVec[nIdx].x = comp_3x3[0] * fTmpPos[0] + comp_3x3[1] * fTmpPos[1] + comp_3x3[2] * fTmpPos[2];
+					SphereVec[nIdx].y = comp_3x3[3] * fTmpPos[0] + comp_3x3[4] * fTmpPos[1] + comp_3x3[5] * fTmpPos[2];
+					SphereVec[nIdx].z = comp_3x3[6] * fTmpPos[0] + comp_3x3[7] * fTmpPos[1] + comp_3x3[8] * fTmpPos[2];
+					GrayLev[nIdx] = pPos[x];
+
+#ifdef _SAVE_DEBUG_IMAGE
+
+					pEdge[(x * 3)] = 0;
+					pEdge[(x * 3 + 1)] = 0;
+					pEdge[(x * 3 + 2)] = 255;
+#endif
+
+
+					++nIdx;
+				}
+			}
+		}
+	}
+
+	//++++++++++++++++++++ 4차: 외곽 + 중간 밝기 (추가 보충에지) ++++++++++++++++++++ 
+	for (int y = 0; y < IMAGE_HEIGHT; ++y)
+	{
+		pPos = src.ptr<BYTE>(y);
+#ifdef _SAVE_DEBUG_IMAGE
+		pEdge = DebugImage.ptr<BYTE>(y);
+#endif
+
+		for (int x = 0; x < IMAGE_WIDTH; ++x)
+		{
+
+			nYPosTmp = y - nnLength;
+			nXPosTmp = x - nnLength;
+			nCPosTmp = nYPosTmp * nYPosTmp + nXPosTmp * nXPosTmp;
+			if (nCPosTmp >= nnLengthHSq && nCPosTmp < nnLengthSq)
+			{
+
+				if (pPos[x] <= nThresholdH && pPos[x] > nThreshold)
+				{
+					fTmpPos[1] = ((float)x - fnLength);
+					fTmpPos[2] = (fnLength - (float)y);
+					fTmpPos[0] = sqrt(fnLengthSq - fTmpPos[1] * fTmpPos[1] - fTmpPos[2] * fTmpPos[2]);
+
+					SphereVec[nIdx].x = comp_3x3[0] * fTmpPos[0] + comp_3x3[1] * fTmpPos[1] + comp_3x3[2] * fTmpPos[2];
+					SphereVec[nIdx].y = comp_3x3[3] * fTmpPos[0] + comp_3x3[4] * fTmpPos[1] + comp_3x3[5] * fTmpPos[2];
+					SphereVec[nIdx].z = comp_3x3[6] * fTmpPos[0] + comp_3x3[7] * fTmpPos[1] + comp_3x3[8] * fTmpPos[2];
+					GrayLev[nIdx] = pPos[x];
+
+#ifdef _SAVE_DEBUG_IMAGE
+
+					pEdge[(x * 3)] = 0;
+					pEdge[(x * 3 + 1)] = 0;
+					pEdge[(x * 3 + 2)] = 255;
+#endif
+
+
+					++nIdx;
+				}
+			}
+		}
+	}
+
+	BOOL bContinue = TRUE;
+
+	//++++++++++++++++++++ 5차: 나머지 밝기 낮은 영역 (Size 채울 때까지) ++++++++++++++++++++ 
+	for (int i = nThreshold; i > 0; --i)
+	{
+		for (int y = 0; y < IMAGE_HEIGHT; ++y)
+		{
+			pPos = src.ptr<BYTE>(y);
+#ifdef _SAVE_DEBUG_IMAGE
+			pEdge = DebugImage.ptr<BYTE>(y);
+#endif
+			for (int x = 0; x < IMAGE_WIDTH; ++x)
+			{
+				if (pPos[x] <= nThreshold && pPos[x] >= i)
+				{
+					fTmpPos[1] = ((float)x - fnLength);
+					fTmpPos[2] = (fnLength - (float)y);
+					fTmpPos[0] = sqrt(fnLengthSq - fTmpPos[1] * fTmpPos[1] - fTmpPos[2] * fTmpPos[2]);
+
+					SphereVec[nIdx].x = comp_3x3[0] * fTmpPos[0] + comp_3x3[1] * fTmpPos[1] + comp_3x3[2] * fTmpPos[2];
+					SphereVec[nIdx].y = comp_3x3[3] * fTmpPos[0] + comp_3x3[4] * fTmpPos[1] + comp_3x3[5] * fTmpPos[2];
+					SphereVec[nIdx].z = comp_3x3[6] * fTmpPos[0] + comp_3x3[7] * fTmpPos[1] + comp_3x3[8] * fTmpPos[2];
+					GrayLev[nIdx] = pPos[x];
+
+#ifdef _SAVE_DEBUG_IMAGE
+
+					pEdge[(x * 3)] = 0;
+					pEdge[(x * 3 + 1)] = 0;
+					pEdge[(x * 3 + 2)] = 255;
+#endif
+					++nIdx;
+				}
+
+				if (Size == nIdx)
+				{
+					bContinue = FALSE;
+					break;
+				}
+			}
+			if (!bContinue)
+				break;
+		}
+		if (!bContinue)
+			break;
+	}
+
+	return TRUE;
+}
+
+
+
 void SobelEdge(const cv::Mat& srcImage, cv::Mat& outImage)
 {
 	cv::Mat dx,dy,fmag,mag,edge;
@@ -1046,6 +1537,43 @@ void SobelEdge(const cv::Mat& srcImage, cv::Mat& outImage)
 	outImage = edge.clone();
 }
 
+void FeatureExtraction(const cv::Mat& Ori, cv::Mat& Dst, int nOffset)
+{
+	cv::Mat img_32f;
+
+	Ori.convertTo(img_32f, CV_32F, 1.0 / 255.0, 0);
+	cv::GaussianBlur(img_32f, img_32f, cv::Size(3, 3), 0);
+
+	cv::Mat diff_x;
+	cv::Mat diff_y;
+	cv::Sobel(img_32f, diff_x, CV_32F, 1, 0, 3);
+	cv::Sobel(img_32f, diff_y, CV_32F, 0, 1, 3);
+
+	cv::Mat magnitude;
+	cv::Mat angle; // angle을 추출하기 위해 변수 추가
+	cv::cartToPolar(diff_x, diff_y, magnitude, angle, true);
+
+	cv::Mat pSobelImg;
+	cv::convertScaleAbs(magnitude, pSobelImg, 255.0);
+	pSobelImg.copyTo(Dst);
+
+
+	BYTE* pPos;
+	//int nOffset = 5;
+	int nRadiusSq = ((Dst.cols - nOffset) / 2) * ((Dst.cols - nOffset) / 2);
+	cv::Point Center = cv::Point(Dst.cols / 2, Dst.rows / 2);
+
+	for (int i = 0; i < Dst.rows; ++i)
+	{
+		pPos = Dst.ptr<BYTE>(i);
+		for (int j = 0; j < Dst.cols; ++j)
+		{
+			int nTmp = (j - Center.x) * (j - Center.x) + (i - Center.y) * (i - Center.y);
+			if (nTmp > nRadiusSq)
+				pPos[j] = 0;
+		}
+	}
+}
 
 int AdjustBallBrightnessByBackground(cv::Mat& imgSrc, cv::Point center, int radius)
 {

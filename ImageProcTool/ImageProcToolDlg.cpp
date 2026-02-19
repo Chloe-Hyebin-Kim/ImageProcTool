@@ -65,8 +65,8 @@ void CImageProcToolDlg::DoDataExchange(CDataExchange* pDX)
 	CDialogEx::DoDataExchange(pDX);
 	DDX_Control(pDX, IDC_SLIDER1, m_sliderSize);
 	DDX_Control(pDX, IDC_MFCMENUBUTTON1, m_MenuArithmetic);
-
-
+	DDX_Control(pDX, IDC_MFCMENUBUTTON2, m_MemuAdjust);
+	DDX_Control(pDX, IDC_MFCMENUBUTTON3, m_MemuEdgeDetect);
 }
 
 BEGIN_MESSAGE_MAP(CImageProcToolDlg, CDialogEx)
@@ -77,6 +77,9 @@ BEGIN_MESSAGE_MAP(CImageProcToolDlg, CDialogEx)
 	ON_BN_CLICKED(IDC_BUTTON2, &CImageProcToolDlg::OnBnClickedButton2)
 
 	ON_BN_CLICKED(IDC_MFCMENUBUTTON1, OnButtonMenuArithmetic)
+	ON_BN_CLICKED(IDC_MFCMENUBUTTON2, &CImageProcToolDlg::OnBnClickedAdjust)
+	ON_BN_CLICKED(IDC_MFCMENUBUTTON3, &CImageProcToolDlg::OnBnClickedAdjust)
+
 	ON_BN_CLICKED(IDC_HISTO_STRETCH, &CImageProcToolDlg::OnBnClickedHistogramstretch)
 	ON_BN_CLICKED(IDC_RANGE1_OK, &CImageProcToolDlg::OnBnClickedRange1Ok)
 	ON_BN_CLICKED(IDC_RANGE2_OK, &CImageProcToolDlg::OnBnClickedRange2Ok)
@@ -91,7 +94,11 @@ END_MESSAGE_MAP()
 
 CImageProcToolDlg::~CImageProcToolDlg()
 {
-	
+	if (g_pCore)
+	{
+		delete g_pCore;
+		g_pCore = NULL;
+	}
 }
 
 RECT CImageProcToolDlg::GetRectToClient(int i32IDD)
@@ -155,6 +162,18 @@ BOOL CImageProcToolDlg::OnInitDialog()
 	m_MenuArithmetic.SizeToContent();
 	m_MenuArithmetic.m_bOSMenu = FALSE;
 	m_MenuArithmetic.m_bDefaultClick = FALSE;
+
+
+	m_MemuAdjust.m_hMenu = m_Menu.GetSubMenu(1)->GetSafeHmenu();
+	m_MemuAdjust.SizeToContent();
+	m_MemuAdjust.m_bOSMenu = FALSE;
+	m_MemuAdjust.m_bDefaultClick = FALSE;
+
+	m_MemuEdgeDetect.m_hMenu = m_Menu.GetSubMenu(1)->GetSafeHmenu();
+	m_MemuEdgeDetect.SizeToContent();
+	m_MemuEdgeDetect.m_bOSMenu = FALSE;
+	m_MemuEdgeDetect.m_bDefaultClick = FALSE;
+
 
 	//IDC_STATIC_PIC프레임
 	GetDlgItem(IDC_STATIC_PIC)->GetClientRect(&m_MainImgRect);
@@ -573,7 +592,6 @@ void CImageProcToolDlg::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBa
 	CDialogEx::OnHScroll(nSBCode, nPos, pScrollBar);
 }
 
-#include "Utils.h"
 void CImageProcToolDlg::OnButtonMenuArithmetic()
 {
 	eFUNCTYPE eCurFunc = FUNCTYPE_NONE;
@@ -626,6 +644,111 @@ void CImageProcToolDlg::OnButtonMenuArithmetic()
 	MessageBox(strItem);
 }
 
+
+void CImageProcToolDlg::OnBnClickedAdjust()
+{
+	eFUNCTYPE eCurFunc = FUNCTYPE_NONE;
+	CString strItem;
+	switch (m_MenuArithmetic.m_nMenuResult)
+	{
+	case ID_ITEM2_1:
+	{
+		strItem = _T("Add");
+		eCurFunc = ARITH_ADD;
+		m_i32Mode = 1;
+		m_strMode = _T("HistogramStretch");
+		GETCORE()->SetFunc(&HistogramStretch);
+	}	break;
+
+	case ID_ITEM2_2:
+	{
+		strItem = _T("Subtract");
+		eCurFunc = ARITH_SUBTRACT;
+	}	break;
+
+	case ID_ITEM2_3:
+	{
+
+		strItem = _T("Difference");
+		eCurFunc = ARITH_DIFFERENCE;
+	}	break;
+
+	case ID_ITEM2_4:
+	{
+		strItem = _T("Multiply");
+		eCurFunc = ARITH_MULTIPLY;
+
+	}	break;
+
+	case ID_ITEM2_5:
+	{
+		strItem = _T("Divide");
+		eCurFunc = ARITH_DIVIDE;
+
+	}	break;
+
+	default:
+	{
+		strItem = _T("Default Menu Button Action");
+
+	}	break;
+	}
+
+	MessageBox(strItem);
+}
+
+
+void CImageProcToolDlg::OnBnClickedEdgeDetect()
+{
+	eFUNCTYPE eCurFunc = FUNCTYPE_NONE;
+	CString strItem;
+	switch (m_MenuArithmetic.m_nMenuResult)
+	{
+	case ID_ITEM2_1:
+	{
+		strItem = _T("Add");
+		eCurFunc = ARITH_ADD;
+		m_i32Mode = 1;
+		m_strMode = _T("HistogramStretch");
+		GETCORE()->SetFunc(&HistogramStretch);
+	}	break;
+
+	case ID_ITEM2_2:
+	{
+		strItem = _T("Subtract");
+		eCurFunc = ARITH_SUBTRACT;
+	}	break;
+
+	case ID_ITEM2_3:
+	{
+
+		strItem = _T("Difference");
+		eCurFunc = ARITH_DIFFERENCE;
+	}	break;
+
+	case ID_ITEM2_4:
+	{
+		strItem = _T("Multiply");
+		eCurFunc = ARITH_MULTIPLY;
+
+	}	break;
+
+	case ID_ITEM2_5:
+	{
+		strItem = _T("Divide");
+		eCurFunc = ARITH_DIVIDE;
+
+	}	break;
+
+	default:
+	{
+		strItem = _T("Default Menu Button Action");
+
+	}	break;
+	}
+
+	MessageBox(strItem);
+}
 
 void CImageProcToolDlg::OnBnClickedRange1Ok()
 {

@@ -17,10 +17,13 @@ CImageCore::~CImageCore(void)
 
 	// memfn 저장 공간 해제
 	Clear();
-	/*if (m_mFuncPtr) {
+	/*
+	if (m_mFuncPtr) 
+	{
 		free(m_mFuncPtr);
 		TRACE(_T("CImageCore::~CImageCore()   ***** [free(m_mFuncPtr)] ***** \n"));
-	}*/
+	}
+	*/
 
 	for (CGzImage it : m_ImgBOT)
 	{

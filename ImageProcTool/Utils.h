@@ -43,15 +43,21 @@ cv::Mat CImageToMat(CImage& img);
 void CImageToMat(const CImage& cImg, cv::Mat& dstImg);
 void MatToCImage(const cv::Mat& mat, CImage& img);
 
+void Mat2BYTE(const cv::Mat& imgSrc, std::vector<BYTE>& vecDst);
+
 void RotatePixelImagePixel(const cv::Mat src_image, cv::Point3f* rot_axis, float rot_angle, cv::Mat& rot_img);
 void RotateImage(const cv::Mat Ori, cv::Mat& Dst, int angle);
 BYTE GetImgGrayAvr(const cv::Mat& src, cv::Rect& BallArea, int val);
 bool FindThresholdLowerRatio(const cv::Mat& imgSrc,double ratio, BYTE* Thres);
 bool FindThresholdUpperRatio(const cv::Mat& imgSrc, double ratio, BYTE* Thres);
+bool FindThresholdTopRatio(cv::Mat& src, double ratio, BYTE* Thres);
 bool HistogramStretch(const cv::Mat& imgSrc, cv::Mat& imgDst, int dBottomR);
+bool Normalization(const cv::Mat& src, cv::Mat& dst, int value =0);
 bool AdjustBrightnessByLUT(const cv::Mat& srcImage, cv::Mat& outImage, int bright, int contrast);
 void SobelEdge(const cv::Mat& srcImage, cv::Mat& outImage);
+bool ExtractHighRankEdge(const cv::Mat& src, std::vector<cv::Point3f>& SphereVec, std::vector<int>& GrayLev, float* comp_3x3, int Size, cv::Mat& DebugImage);
 
+void FeatureExtraction(const cv::Mat& Ori, cv::Mat& Dst , int nOffset);
 int AdjustBallBrightnessByBackground(cv::Mat& imgSrc, cv::Point center, int radius);
 
 void PixelIntensity(const cv::Mat& srcImage);

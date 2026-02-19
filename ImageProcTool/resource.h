@@ -22,6 +22,8 @@
 #define IDC_MFCMENUBUTTON1              1010
 #define IDC_STATIC_POS                  1011
 #define IDC_SLIDER2                     1012
+#define IDC_MFCMENUBUTTON2              1013
+#define IDC_MFCMENUBUTTON3              1014
 #define IDC_STATIC_SLIDER               1016
 #define IDC_STATIC_RANGE1               1017
 #define IDC_STATIC_RANGE2               1018
@@ -38,6 +40,16 @@
 #define ID_ITEM_3                       32773
 #define ID_ITEM_4                       32774
 #define ID_ITEM_5                       32775
+#define ID_ITEM2_1                      32776
+#define ID_ITEM2_2                      32777
+#define ID_ITEM2_3                      32778
+#define ID_ITEM2_4                      32779
+#define ID_ITEM2_5                      32780
+#define ID_ITEM3_1                      32781
+#define ID_ITEM3_2                      32782
+#define ID_ITEM3_3                      32783
+#define ID_ITEM3_4                      32784
+#define ID_ITEM3_5                      32785
 
 // Next default values for new objects
 // 

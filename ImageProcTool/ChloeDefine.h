@@ -20,7 +20,41 @@ enum eFUNCTYPE
 
 };
 
+struct GRAYPOS
+{
+	cv::Point3f SphereVec;
+	int GrayLev;
+};
+
+struct iCompMat3x3
+{
+	int comp11;
+	int comp12;
+	int comp13;
+	int comp21;
+	int comp22;
+	int comp23;
+	int comp31;
+	int comp32;
+	int comp33;
+};
+
+struct fCompMat3x3
+{
+	float comp11;
+	float comp12;
+	float comp13;
+	float comp21;
+	float comp22;
+	float comp23;
+	float comp31;
+	float comp32;
+	float comp33;
+};
 //typedef unsigned(__cdecl* PFNNOTIFYCALLBACK) (eFuncNotifier nofi, UINT32 param1, UINT64 param2, UINT64 param3, void* userData);
+
+#define _SAVE_DEBUG_IMAGE
+
 
 /******************** Common ********************/
 #define _max(a,b)            (((a) > (b)) ? (a) : (b))

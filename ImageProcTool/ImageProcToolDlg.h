@@ -89,6 +89,8 @@ protected:
 	HICON m_hIcon;
 	CSliderCtrl m_sliderSize; //IDC_SLIDER1
 	CMFCMenuButton m_MenuArithmetic; //IDC_MFCMENUBUTTON1
+	CMFCMenuButton m_MemuAdjust; //IDC_MFCMENUBUTTON2
+	CMFCMenuButton m_MemuEdgeDetect; //IDC_MFCMENUBUTTON2
 	//CSliderCtrl m_ctrlSlider;	//IDC_SLIDER2 // 강도조절 슬라이더
 
 
@@ -114,4 +116,6 @@ public:
 	afx_msg void OnBnClickedValue1Ok();
 	afx_msg void OnBnClickedValue2Ok();
 
+	afx_msg void OnBnClickedAdjust();
+	afx_msg void OnBnClickedEdgeDetect();
 };
